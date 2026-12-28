@@ -26,6 +26,9 @@ jobs:
           cp index.html forma.css forma.js public/
           cat media-{00..12} > /tmp/forma-assets.zip
           unzip -q /tmp/forma-assets.zip -d public
+          cat hqmedia-{00..07} > /tmp/forma-hq.zip
+          unzip -q /tmp/forma-hq.zip -d public
+          test -f public/assets/hq/07/h029.webp
           test -f public/assets/v6/07/film.mp4
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v3
