@@ -29,6 +29,8 @@ jobs:
           cat hqmedia-{00..07} > /tmp/forma-hq.zip
           unzip -q /tmp/forma-hq.zip -d public
           cp cutaway-v8.webp public/assets/gallery/08_Cutaway-v8.webp
+          cat bedroom-v9-{0..4}.b64 | base64 -d > public/assets/gallery/07_Bedroom-v9.webp
+          test -s public/assets/gallery/07_Bedroom-v9.webp
           test -f public/assets/hq/07/h029.webp
           test -f public/assets/v6/07/film.mp4
           touch public/.nojekyll
