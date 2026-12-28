@@ -28,6 +28,7 @@ jobs:
           unzip -q /tmp/forma-assets.zip -d public
           cat hqmedia-{00..07} > /tmp/forma-hq.zip
           unzip -q /tmp/forma-hq.zip -d public
+          cp cutaway-v8.webp public/assets/gallery/08_Cutaway-v8.webp
           test -f public/assets/hq/07/h029.webp
           test -f public/assets/v6/07/film.mp4
           touch public/.nojekyll
