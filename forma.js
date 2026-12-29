@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const stage=$('#experience'),sticky=$('#sticky'),canvas=$('#film'),ctx=canvas.getContext('2d',{alpha:false}),bank=$('#video-bank'),play=$('#play'),loading=$('#loading'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nav=performance.getEntriesByType('navigation')[0];if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash){window.scrollTo(0,0)}
-const lengths=[5,2.75,5,5,5,5,5,10],starts=[];let duration=0;lengths.forEach(t=>{starts.push(duration);duration+=t});
+const lengths=[5,2.75,5,5,5,5,5,5],starts=[];let duration=0;lengths.forEach(t=>{starts.push(duration);duration+=t});
 const scenes=[
 ['Москва / Архитектура жизни','Пространство,<br><em>созданное для вас.</em>','От масштаба города до нюансов вашего дома.',0],
 ['Архитектура / Погружение','Всё начинается<br><em>с пространства.</em>','За панорамными окнами — новая история.',0],
@@ -12,13 +12,13 @@ const scenes=[
 ['Гардеробные / Организация','Порядок<br><em>в каждой детали.</em>','Лаконичные фасады, свет и продуманное хранение.',4],
 ['Спальни / Уют','Тишина.<br><em>Ваше время.</em>','Тёплые материалы и мягкий свет создают пространство отдыха.',5],
 ['FORMA / Архитектура интерьера','Единая<br><em>архитектура.</em>','Вся квартира — один замысел. Откройте коллекции ниже.',6]];
-const jumps=[0,11.7,16.8,21.7,26.7,31.7,42.1];
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),fmt=t=>'00:'+String(Math.min(Math.floor(duration),Math.max(0,Math.floor(t)))).padStart(2,'0'),prefix=i=>'assets/v6/'+String(i).padStart(2,'0')+'/',sheetURL=(i,type,n)=>prefix(i)+type+String(n).padStart(3,'0')+'.webp';
+const jumps=[0,11.7,16.8,21.7,26.7,31.7,37.7];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),fmt=t=>'00:'+String(Math.min(Math.floor(duration),Math.max(0,Math.floor(t)))).padStart(2,'0'),prefix=i=>(i===7?'finale-v11/':'')+'assets/v6/'+String(i).padStart(2,'0')+'/',sheetURL=(i,type,n)=>prefix(i)+type+String(n).padStart(3,'0')+'.webp';
 const ui={scene:$('#scene'),eyebrow:$('#eyebrow'),headline:$('#headline'),subtitle:$('#subtitle'),clock:$('#clock'),scrub:$('#scrub'),progress:$('#progress-fill'),hint:$('#hint'),transition:$('#transition')};
 let top=0,range=1,end=0,interacted=false,idleReady=false,lastPaint=0,lastRender=0,videoTimer=0,progressLast=-1,transitionLast=-1;
 let mobile=matchMedia('(max-width:760px)').matches,display=0,target=0,lastTarget=0,lastInput=0,lastTick=0,raf=0,playing=false,playBase=0,playStart=0,fast=false,currentScene=-1,drawKey='',clockLast='',hintLast='',lastRequest=0,gradient=null;
 const hq=new Map(),pendingHQ=new Map(),failures=new Map(),videos=new Map(),first=new Map(),firstPending=new Set();
-const HQW=1600,HQH=900,HQFPS=12,HQTILES=4;let activeDrawScene=-1;const hqURL=(i,n)=>'assets/hq/'+String(i).padStart(2,'0')+'/h'+String(n).padStart(3,'0')+'.webp';
+const HQW=1600,HQH=900,HQFPS=12,HQTILES=4;let activeDrawScene=-1;const hqURL=(i,n)=>(i===7?'finale-v11/':'')+'assets/hq/'+String(i).padStart(2,'0')+'/h'+String(n).padStart(3,'0')+'.webp';
 function locate(t){let i=0;while(i<lengths.length-1&&t>=starts[i+1])i++;return{i,t:clamp(t-starts[i],0,lengths[i]-1/24)}}
 function loadImg(url,map,pending,key,cb){if(map.has(key)||pending.has(key)||failures.has(key))return;const im=new Image();pending.set(key,im);im.decoding='async';im.onload=()=>{if(pending.get(key)!==im)return;const done=()=>{if(pending.get(key)!==im)return;pending.delete(key);map.set(key,im);cb()};im.decode?im.decode().then(done,done):done()};im.onerror=()=>{if(pending.get(key)!==im)return;pending.delete(key);failures.set(key,true);cb()};im.src=url}
 function loadFirst(i){if(i<0||i>=lengths.length||first.has(i)||firstPending.has(i))return;firstPending.add(i);const im=new Image();im.decoding='async';im.onload=()=>{firstPending.delete(i);first.set(i,im);paint()};im.onerror=()=>firstPending.delete(i);im.src=prefix(i)+'first.webp'}
@@ -56,7 +56,7 @@ function updateScene(i){if(i===currentScene)return;currentScene=i;const c=scenes
 function render(){const l=locate(display);updateScene(l.i);const clock=fmt(display)+' / '+fmt(duration);if(clock!==clockLast){ui.clock.textContent=clock;ui.scrub.setAttribute('aria-valuenow',String(Math.round(display)));clockLast=clock}
  const progress=Math.round(display/duration*1000)/1000;if(progress!==progressLast){ui.progress.style.transform='scaleX('+progress+')';progressLast=progress}
  const hint=display<1?'Прокрутите вниз, чтобы войти внутрь':'Прокрутите в обе стороны';if(hint!==hintLast){ui.hint.textContent=hint;hintLast=hint}
- const gap=Math.abs(display-starts[7]),opacity=gap<.22?1-gap/.22:0;if(opacity!==transitionLast){ui.transition.style.opacity=String(opacity);transitionLast=opacity}
+ const opacity=0;if(opacity!==transitionLast){ui.transition.style.opacity=String(opacity);transitionLast=opacity}
  if(interacted||playing)loadFirst(l.i);if(!playing||!videos.get(l.i)||videos.get(l.i).readyState<2)hqAround(l);
  if(playing){requestVideo(l);if(l.t>lengths[l.i]-1.2)ensureVideo(l.i+1)}paint()
 }
